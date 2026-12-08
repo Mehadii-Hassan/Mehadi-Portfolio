@@ -31,6 +31,7 @@
 
   let history = [];
   let historyIndex = -1;
+  let userHasInteracted = false;
 
   // --- Building blocks --------------------------------------------------
 
@@ -61,7 +62,9 @@
 
     // Wire up the input's behaviour.
     input.addEventListener("keydown", onInputKey);
-    setTimeout(() => input.focus(), 50);
+    input.addEventListener("focus", () => { userHasInteracted = true; });
+    input.addEventListener("click", () => { userHasInteracted = true; });
+    if (userHasInteracted) input.focus({ preventScroll: true });
     return input;
   }
 
@@ -203,6 +206,7 @@
 
   // Handle Enter (run) / Up-Down (history) on the input.
   function onInputKey(e) {
+    userHasInteracted = true;
     const input = e.target;
 
     if (e.key === "Enter") {
@@ -272,6 +276,13 @@
   // --- Setup -----------------------------------------------------------------
   renderChips();
   addPrompt();
+
+  // Focus input only when user clicks the terminal body (not on page load).
+  body.addEventListener("click", (e) => {
+    userHasInteracted = true;
+    const input = body.querySelector(".term-input");
+    if (input && e.target !== input) input.focus({ preventScroll: true });
+  });
 
   // Auto-run "whoami" when the terminal section first scrolls into view.
   const termSection = document.getElementById("terminal");

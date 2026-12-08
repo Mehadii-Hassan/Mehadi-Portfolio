@@ -7,6 +7,9 @@
 
 "use strict";
 
+if ("scrollRestoration" in history) { history.scrollRestoration = "manual"; }
+window.addEventListener("load", function () { if (!location.hash) { window.scrollTo(0, 0); } });
+
 (function initMain() {
   const rfm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isTouch = window.matchMedia("(pointer: coarse)").matches;
